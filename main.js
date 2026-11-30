@@ -4,6 +4,7 @@ const photoProfile = document.querySelector('.photo-profile');
 const message = document.querySelector('.message');
 const newDesign = document.querySelector('.new-design');
 const feedDesign = document.getElementById('feed-design');
+const posterDesign = document.getElementById('poster-design');
 
 function showData(files) {
     console.log('Success:', files);
@@ -16,39 +17,11 @@ function showData(files) {
     if (profileFiles.length > 0) {
         const active = profileFiles[0];
         photoProfile.style.backgroundImage = `url("https://drive.google.com/thumbnail?id=${active.id}&sz=w800")`;
-    }
-
-    const messageFile = files
-        .filter(file => file.folder && file.folder.includes('note')
-            && file.tipe && file.tipe.includes('text'))
-        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-
-    if (messageFile.length > 0) {
-        messageFile.forEach(file => {
-            let resultPlacement = [];
-            for (i = 0; i < messageFile.length; i++) {
-                let randomNumb = (Math.random() * 10);
-                if (randomNumb < 2.5) {
-                    resultPlacement.push(5);
-                } else if (randomNumb >= 2.5 && randomNumb < 5) {
-                    resultPlacement.push(-5);
-                } else if (randomNumb >= 5 && randomNumb < 7.5) {
-                    resultPlacement.push(-10);
-                } else {
-                    resultPlacement.push(10);
-                }
-            };
-            console.log(resultPlacement);
-            message.innerHTML += `
-                <div class="note" style="transform: translate(${resultPlacement[0] * 2}px, ${resultPlacement[1] * 2}px) rotate(${resultPlacement[0]}deg)">
-                    <p>${file.isi}</p>
-                </div>
-            `;
-        });
-    }
+    };
 
     newDesign.innerHTML = '';
     feedDesign.innerHTML = '';
+    posterDesign.innerHTML = '';
 
     const now = Date.now();
     const oneDay = 24 * 60 * 60 * 1000;
@@ -67,8 +40,15 @@ function showData(files) {
     };
 
     const feedFiles = files
-        .filter(file => file.folder && file.folder.includes('feed-design')
-            && file.tipe && file.tipe.includes('image'))
+        .filter(file => file.folder && file.folder.includes('feed-design'))
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    const coverFeeds = files
+        .filter(file =>
+            file.folder && file.folder.includes('feed-design') &&
+            file.tipe && file.tipe.includes('image') &&
+            file.nama && file.nama.toLowerCase().startsWith('cover')
+        )
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
     if (feedFiles.length === 0) {
@@ -77,13 +57,32 @@ function showData(files) {
             <img src="assets/images/error-potrait.png" alt="Kosong">
         `;
     } else {
-        feedFiles.forEach(file => {
-            feedDesign.innerHTML += `
+        feedDesign.innerHTML += coverFeeds.map(cover => {
+            const image = feedFiles.filter(file => file.subFolder === cover.subFolder).length;
+
+            return `
+            <img src="https://drive.google.com/thumbnail?id=${cover.id}&sz=w1600" alt="${cover.subFolder}" referrerpolicy="no-referrer">
+        `}).join('');
+    };
+
+    const posterFiles = files
+        .filter(file => file.folder && file.folder.includes('poster-design')
+            && file.tipe && file.tipe.includes('image'))
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    if (posterFiles.length === 0) {
+        posterDesign.innerHTML = `
+            <img src="assets/images/error-potrait.png" alt="Kosong">
+            <img src="assets/images/error-potrait.png" alt="Kosong">
+        `;
+    } else {
+        posterFiles.forEach(file => {
+            posterDesign.innerHTML += `
             <img src="https://drive.google.com/thumbnail?id=${file.id}&sz=w1600" alt="${file.nama}" referrerpolicy="no-referrer">
             `;
         });
     };
-}
+};
 
 function loadDriveAssets() {
     const script = document.createElement('script');
@@ -92,3 +91,66 @@ function loadDriveAssets() {
 }
 
 loadDriveAssets();
+
+//----- GSAP ----->
+
+gsap.registerPlugin(SplitText);
+
+const username = document.querySelector('.username');
+
+let usn = SplitText.create(username, { type: "words, chars" });
+
+gsap.from(usn.chars, {
+    duration: 1,
+    y: 25,
+    autoAlpha: 1,
+    stagger: 0.05
+});
+
+const whatsNew = document.querySelector('.whats-new');
+
+let wnH = SplitText.create(whatsNew.children[0], { type: "words, chars" });
+
+gsap.from(wnH.chars, {
+    duration: 1,
+    y: 25,
+    autoAlpha: 1,
+    stagger: 0.05
+});
+
+const title = document.querySelector('.title');
+
+let t = SplitText.create(title, { type: "words, chars" });
+
+gsap.from(t.chars, {
+    duration: 1,
+    y: 25,
+    autoAlpha: 1,
+    stagger: 0.05
+});
+
+const headlines = document.querySelectorAll('.headline');
+
+headlines.forEach((headline) => {
+    let hH = SplitText.create(headline.children[0], { type: "words, chars" });
+    gsap.from(hH.chars, {
+        duration: 1,
+        y: 25,
+        autoAlpha: 1,
+        stagger: 0.05
+    });
+    headline.children[1].style.transform = 'translateY(0px)';
+});
+
+const messageAni = document.querySelector('.message');
+
+let msg = SplitText.create(messageAni, { type: "words, chars" });
+
+gsap.from(msg.chars, {
+    duration: 1,
+    y: 50,
+    autoAlpha: 1,
+    stagger: 0.1
+});
+
+//----- GSAP ----->
