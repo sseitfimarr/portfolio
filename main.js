@@ -1,7 +1,7 @@
 const ASSETS_DRIVE_API_URL = 'https://script.google.com/macros/s/AKfycbwyQnguqPabAVG9PwTVkzSf9AgZZMrNkBO20x3bnDDzxAwtheXLLR04d1x_tbPEQtno/exec';
 
 const photoProfile = document.querySelector('.photo-profile');
-const message = document.querySelector('.message');
+const note = document.querySelector('.note');
 const newDesign = document.querySelector('.new-design');
 const feedDesign = document.getElementById('feed-design');
 const posterDesign = document.getElementById('poster-design');
@@ -23,8 +23,22 @@ function showData(files) {
     feedDesign.innerHTML = '';
     posterDesign.innerHTML = '';
 
+    const txtFile = files
+    .filter(file => file.folder && file.folder.includes('note')
+    && file.tipe && file.tipe.includes('text'))
+    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))[0];
+
+    if (txtFile && txtFile.isi) {
+        const splitTxt = txtFile.isi.toLowerCase().trim().split(/\s+/);
+        note.innerHTML = '';
+
+        note.innerHTML = splitTxt
+        .map(text => `<span>${text}</span>`).join(' ');
+    };
+
     const now = Date.now();
     const oneDay = 24 * 60 * 60 * 1000;
+
     const newFileDesign = files
         .filter(file => (now - file.timestamp) <= oneDay)
         .sort((a, b) => b.timestamp - a.timestamp).slice(0, 1);
@@ -142,15 +156,15 @@ headlines.forEach((headline) => {
     headline.children[1].style.transform = 'translateY(0px)';
 });
 
-const messageAni = document.querySelector('.message');
+// const noteAni = document.querySelector('.note');
 
-let msg = SplitText.create(messageAni, { type: "words, chars" });
+// let msg = SplitText.create(noteAni, { type: "words, chars" });
 
-gsap.from(msg.chars, {
-    duration: 1,
-    y: 50,
-    autoAlpha: 1,
-    stagger: 0.1
-});
+// gsap.from(msg.chars, {
+//     duration: 1,
+//     y: 50,
+//     autoAlpha: 1,
+//     stagger: 0.1
+// });
 
 //----- GSAP ----->
